@@ -1,0 +1,208 @@
+/* Docker: the tab bars, the drag edges and the layout picker. Where the panels sit is generated in index.js.
+   Colours follow Yggdrasil's --lrt-* variables when they're there, else SillyTavern's theme. */
+.dkr-bar, .dkr-grip, .dkr-plan, .dkr-handle, .dkr-ghost, .dkr-line, .dkr-zones, .dkr-pickbar, .dkr-pickmark {
+    --dkr-bg: var(--lrt-bg, var(--SmartThemeBlurTintColor, #17161d));
+    --dkr-surf: var(--lrt-surface-2, color-mix(in srgb, var(--SmartThemeBodyColor, #fff) 8%, var(--dkr-bg)));
+    --dkr-line: var(--lrt-line, color-mix(in srgb, var(--SmartThemeBodyColor, #fff) 16%, transparent));
+    --dkr-text: var(--lrt-text, var(--SmartThemeBodyColor, #eee));
+    --dkr-muted: var(--lrt-muted, color-mix(in srgb, var(--dkr-text) 72%, transparent));
+    --dkr-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, #e09a2b));
+    font-family: var(--lrt-font-ui, var(--mainFontFamily, inherit));
+    box-sizing: border-box;
+}
+:is(.dkr-bar, .dkr-grip, .dkr-plan, .dkr-pickbar) * { box-sizing: border-box; }
+:is(.dkr-bar, .dkr-grip, .dkr-plan, .dkr-pickbar)[hidden] { display: none !important; }
+:where(.dkr-bar, .dkr-grip, .dkr-plan, .dkr-pickbar) button:not(.menu_button) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:is(.dkr-bar, .dkr-grip, .dkr-plan, .dkr-pickbar) :focus-visible { outline: 2px solid var(--dkr-accent); outline-offset: -2px; }
+
+/* ---------- tabs ---------- */
+.dkr-bar {
+    position: fixed; z-index: 32; display: flex; align-items: stretch; font-size: 13px; color: var(--dkr-muted);
+    background: var(--dkr-bg); border: 0 solid var(--dkr-line); border-bottom-width: 1px; border-left-width: 1px;
+}
+.dkr-bar.is-left { border-left-width: 0; border-right-width: 1px; }
+.dkr-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.dkr-tabs::-webkit-scrollbar { display: none; }
+.dkr-bar button.dkr-tab { flex: 0 0 auto; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-bottom: 2px solid transparent; overflow: hidden; }
+.dkr-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkr-bar.is-tight .dkr-tab:not(.is-on) span { display: none; }
+.dkr-bar button.dkr-tab:hover { color: var(--dkr-text); background: var(--dkr-surf); }
+.dkr-bar button.dkr-tab.is-on { color: var(--dkr-text); border-bottom-color: var(--dkr-accent); background: var(--dkr-surf); flex-shrink: 0; }
+.dkr-tab.is-on i { color: var(--dkr-accent); }
+.dkr-bar button.dkr-fold { flex: none; width: 36px; }
+.dkr-bar button.dkr-fold:hover { color: var(--dkr-text); }
+/* folded: a strip with the panels' icons */
+.dkr-bar.is-strip { flex-direction: column; border-bottom-width: 0; }
+.dkr-bar.is-strip .dkr-tabs { flex-direction: column; flex: none; }
+.dkr-bar.is-strip button:is(.dkr-tab, .dkr-fold) { flex: none; width: 100%; height: 44px; padding: 0; border: 0; font-size: 15px; }
+
+/* ---------- the edge you drag ---------- */
+.dkr-grip { position: fixed; z-index: 33; width: 10px; cursor: col-resize; touch-action: none; }
+.dkr-grip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--dkr-accent); opacity: 0; transition: opacity .12s; }
+.dkr-grip:hover::after, html.dkr-resizing .dkr-grip::after { opacity: .7; }
+.dkr-gripbtns { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--dkr-line); border-radius: 9px; background: var(--dkr-surf); color: var(--dkr-text); opacity: 0; transition: opacity .12s; }
+.dkr-gripbtns button:not(.menu_button) { width: 24px; height: 34px; font-size: 11px; }
+.dkr-gripbtns button:hover { background: var(--dkr-accent); color: var(--dkr-bg); }
+.dkr-grip:hover .dkr-gripbtns, .dkr-gripbtns:focus-within { opacity: 1; }
+@media (hover: none) { .dkr-gripbtns { opacity: .8; } }
+html.dkr-resizing, html.dkr-resizing * { cursor: col-resize !important; user-select: none !important; }
+html.dkr-resizing #sheld { transition: none !important; }
+
+/* ---------- things a docked panel no longer needs ---------- */
+html.dkr-on.dkr-tracker #tks-banner :is(.tks-col-grip, [data-bn="side"]) { display: none !important; }
+html.dkr-on.dkr-tracker-tabs #tks-banner [data-bn="min"] { display: none !important; }
+html.dkr-on.dkr-chronicle .chr-ws.is-float :is(.chr-dock-grip, .chr-grip, .chr-menu-where, [data-act="minimize"]) { display: none !important; }
+html.dkr-on.dkr-livingworld .lw-ws.is-float .lw-grip, html.dkr-on.dkr-wardrobe .wd-ws.is-float .wd-grip, html.dkr-on.dkr-namedealer .nd-ws.is-float .nd-grip, html.dkr-on.dkr-scribeeditor .scr-ws.is-float .scr-grip { display: none !important; }
+html.dkr-on.dkr-chronicle .chr-ws.is-float .chr-top, html.dkr-on.dkr-livingworld .lw-ws.is-float .lw-top, html.dkr-on.dkr-wardrobe .wd-ws.is-float .wd-top, html.dkr-on.dkr-namedealer .nd-ws.is-float .nd-top, html.dkr-on.dkr-scribeeditor .scr-ws.is-float .scr-top { cursor: default; }
+html.dkr-on.dkr-scribeeditor .scr-ws.is-float { resize: none; }
+
+
+/* ---------- the dock button on an open drawer's edge ---------- */
+.dkr-handle { position: fixed; z-index: 4010; width: 32px; height: 40px; margin: 0; padding: 0; border: 1px solid var(--dkr-line); border-left: 0; border-radius: 0 9px 9px 0; background: var(--dkr-surf); color: var(--dkr-text); font-size: 14px; cursor: pointer; touch-action: none; }
+.dkr-handle.is-left { border-left: 1px solid var(--dkr-line); border-right: 0; border-radius: 9px 0 0 9px; }
+.dkr-handle:hover { background: var(--dkr-accent); color: var(--dkr-bg); }
+
+/* ---------- dragging ---------- */
+[data-dkr-drag], [data-dkr-dock] { touch-action: none; }
+html.dkr-dragging, html.dkr-dragging * { cursor: grabbing !important; user-select: none !important; }
+.dkr-ghost { position: fixed; top: 0; left: 0; z-index: 10090; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--dkr-accent); background: var(--dkr-bg); color: var(--dkr-text); font-size: 14px; box-shadow: 0 10px 26px rgb(0 0 0 / .45); }
+.dkr-ghost i { color: var(--dkr-accent); }
+.dkr-line { position: fixed; z-index: 10089; pointer-events: none; border-radius: 2px; background: var(--dkr-accent); }
+.dkr-line[hidden] { display: none; }
+.dkr-zone { position: fixed; z-index: 10060; box-sizing: border-box; display: grid; place-items: center; padding: 8px; border: 2px dashed var(--dkr-line); background: color-mix(in srgb, var(--dkr-bg) 45%, transparent); text-align: center; }
+.dkr-zone span { padding: 6px 12px; border-radius: 8px; background: var(--dkr-bg); color: var(--dkr-text); font-size: 13px; }
+.dkr-zone.is-over { border-color: var(--dkr-accent); background: color-mix(in srgb, var(--dkr-accent) 22%, transparent); }
+
+/* ---------- the planner ---------- */
+.dkr-plan {
+    position: fixed; z-index: 10050; inset: 0; margin: auto; width: min(1060px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 24px)); display: flex; flex-direction: column;
+    color: var(--dkr-text); font-size: 14px; line-height: 1.4; text-align: left; background: var(--dkr-bg); border: 1px solid var(--dkr-line); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 70px rgb(0 0 0 / .55);
+}
+.dkr-planhead { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--dkr-line); }
+.dkr-planhead b { font-size: 16px; white-space: nowrap; }
+.dkr-planhead span { flex: 1; min-width: 0; color: var(--dkr-muted); }
+.dkr-plan button.dkr-done { flex: none; height: 36px; padding: 0 20px; border-radius: 8px; background: var(--dkr-accent); color: var(--lrt-accent-on, var(--dkr-bg)); font-weight: 600; }
+.dkr-places { flex: none; display: flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--dkr-surf); }
+.dkr-plan .dkr-places button { height: 30px; padding: 0 14px; border-radius: 7px; color: var(--dkr-muted); }
+.dkr-plan .dkr-places button:hover { color: var(--dkr-text); }
+.dkr-plan .dkr-places button[aria-pressed="true"] { background: var(--dkr-bg); color: var(--dkr-text); font-weight: 600; }
+.dkr-planbody { flex: 1; min-height: 0; display: flex; }
+.dkr-tray { flex: 0 0 236px; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--dkr-line); }
+.dkr-traylist { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px; scrollbar-width: thin; }
+.dkr-tray h3 { margin: 0 8px 4px; font-size: 14px; font-weight: 600; }
+.dkr-item + h3 { margin-top: 18px; }
+.dkr-tray h4 { margin: 14px 8px 4px; font-size: 12px; font-weight: 600; color: var(--dkr-muted); }
+.dkr-plan button.dkr-pickwin { flex: none; padding: 12px 18px; border-top: 1px solid var(--dkr-line); color: var(--dkr-muted); text-align: left; }
+.dkr-plan button.dkr-pickwin:hover { color: var(--dkr-text); background: var(--dkr-surf); }
+.dkr-item { display: flex; align-items: center; border-radius: 8px; border: 1px solid transparent; }
+.dkr-item:hover { background: var(--dkr-surf); }
+.dkr-item.is-on { border-color: var(--dkr-accent); }
+.dkr-plan button.dkr-itemb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px 4px 5px; text-align: left; cursor: grab; }
+.dkr-plan button.dkr-iconb { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: 2px; border-radius: 7px; color: var(--dkr-muted); text-align: center; }
+.dkr-plan button.dkr-iconb:hover { color: var(--dkr-text); background: color-mix(in srgb, var(--dkr-text) 14%, transparent); }
+.dkr-item.is-on i { color: var(--dkr-accent); }
+.dkr-itemb span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkr-plan button.dkr-x { flex: none; width: 28px; height: 28px; margin-right: 3px; border-radius: 7px; color: var(--dkr-muted); font-size: 12px; }
+.dkr-plan button.dkr-x:hover { color: var(--dkr-text); background: color-mix(in srgb, var(--dkr-text) 14%, transparent); }
+.dkr-stage { flex: 1; min-width: 0; display: flex; gap: 8px; padding: 14px; overflow-x: auto; }
+.dkr-col { flex: 1 0 158px; max-width: 230px; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--dkr-line); border-radius: 10px; }
+.dkr-col > header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 6px 12px; }
+.dkr-items { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 6px 8px; scrollbar-width: thin; }
+.dkr-col .dkr-item { margin-bottom: 4px; background: var(--dkr-surf); }
+.dkr-empty { margin: 6px 8px; color: var(--dkr-muted); font-size: 13px; }
+.dkr-plan button.dkr-put { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px dashed var(--dkr-accent); border-radius: 8px; }
+.dkr-plan button.dkr-put:hover { background: color-mix(in srgb, var(--dkr-accent) 20%, transparent); }
+.dkr-width { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 8px 8px 12px; border-top: 1px solid var(--dkr-line); color: var(--dkr-muted); font-size: 13px; }
+.dkr-plan input.dkr-w { width: 78px; height: 30px; margin: 0; padding: 0 6px; border: 1px solid var(--dkr-line); border-radius: 6px; background: transparent; color: var(--dkr-text); font: inherit; }
+.dkr-plan button.dkr-add { flex: 0 0 34px; border: 1px dashed var(--dkr-line); border-radius: 10px; color: var(--dkr-muted); }
+.dkr-plan button.dkr-add:hover { border-color: var(--dkr-accent); color: var(--dkr-text); }
+.dkr-chat { flex: 1 1 120px; min-width: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dkr-muted); font-size: 13px; }
+.dkr-chat i { font-size: 22px; }
+.dkr-plan .is-over { border-color: var(--dkr-accent) !important; background-color: color-mix(in srgb, var(--dkr-accent) 12%, transparent); }
+@media (max-width: 760px) {
+    .dkr-planbody { flex-direction: column; }
+    .dkr-tray { flex: 0 0 40%; border-right: 0; border-bottom: 1px solid var(--dkr-line); }
+    .dkr-planhead { flex-wrap: wrap; }
+    .dkr-planhead span { flex-basis: 100%; order: 3; font-size: 12px; }
+}
+
+/* ---------- pointing at a window ---------- */
+.dkr-pickbar { position: fixed; z-index: 10095; bottom: 80px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border: 1px solid var(--dkr-accent); border-radius: 10px; background: var(--dkr-bg); color: var(--dkr-text); font-size: 14px; box-shadow: 0 14px 36px rgb(0 0 0 / .5); }
+.dkr-pickbar button:not(.menu_button) { height: 32px; padding: 0 14px; border-radius: 7px; background: var(--dkr-surf); }
+.dkr-pickmark { position: fixed; z-index: 10094; pointer-events: none; border: 3px solid var(--dkr-accent); border-radius: 6px; background: color-mix(in srgb, var(--dkr-accent) 14%, transparent); }
+.dkr-pickmark[hidden] { display: none; }
+#dkr_settings .inline-drawer-content { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+#dkr_settings .menu_button { width: auto; white-space: nowrap; }
+
+/* ---------- SillyTavern's drawers in a column ---------- */
+html.dkr-on #top-settings-holder .drawer-content.openDrawer.pinnedOpen { backdrop-filter: none; }
+html.dkr-on .drawer-content.openDrawer.pinnedOpen:not(#dkr1):not(#dkr2) :is(#lm_button_panel_pin_div, #WI_panel_pin_div, #rm_button_panel_pin_div, .drag-grabber) { display: none !important; }
+html.dkr-on #Backgrounds.openDrawer.pinnedOpen .bg-header-row-1 { flex-wrap: wrap; }
+.dkr-svg { display: inline-block; vertical-align: -3px; flex: none; }
+.dkr-wand { display: grid; place-items: center; }
+/* a drawer you open without docking it comes up over the docked ones */
+html.dkr-on #top-settings-holder .drawer-content.openDrawer:not(.pinnedOpen) { z-index: 3000; }
+
+/* ---------- extensions that fill the screen, in a column ---------- */
+/* their way out isn't needed: they stay in their tab */
+html.dkr-on.dkr-lorekeeper .lk-ws .lk-back, html.dkr-on.dkr-sections .cwsl [data-sl="close"] { display: none !important; }
+/* the Personas page: its left column is behind Filters here, so New persona and Back are in the bar */
+html.dkr-on.dkr-dossier .cwp-lib.is-overlay:not([data-dkr-out]) .lrt-lib-bar { flex-wrap: wrap; padding-top: 14px; }
+html.dkr-on.dkr-dossier .cwp-lib.is-overlay:not([data-dkr-out]) .lrt-lib-make.cwp-bar-make { display: inline-flex; gap: 8px; }
+html.dkr-on.dkr-dossier .cwp-lib.is-overlay:not([data-dkr-out]) .lrt-lib-count { white-space: normal; }
+/* and it shows the cards until you pick one */
+html.dkr-on.dkr-dossier .cwp-lib.is-overlay:not([data-dkr-out]):not(:has(.lrt-lib-card.is-open)) .lrt-lib-detail { display: none !important; }
+
+/* ---------- Dossier's home page ---------- */
+.dkr-home { display: flex; flex-direction: column; color: var(--lrt-text, var(--SmartThemeBodyColor, #eee)); background: var(--lrt-bg, var(--SmartThemeBlurTintColor, #17161d)); font-family: var(--lrt-font-ui, inherit); font-size: 14px; text-align: left; }
+.dkr-home > header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
+.dkr-home h2 { margin: 0; font-family: var(--lrt-font-head, inherit); font-size: 20px; font-weight: 600; }
+.dkr-home h3 { margin: 18px 0 2px; font-family: var(--lrt-font-ui, inherit); font-size: 15px; font-weight: 600; }
+.dkr-home p { margin: 0 0 8px; color: var(--lrt-muted, #aaa); font-size: 13px; }
+.dkr-home button { margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dkr-home button:focus-visible { outline: 2px solid var(--lrt-accent, var(--SmartThemeQuoteColor, #e09a2b)); outline-offset: -2px; }
+.dkr-home .dkr-hbtn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--lrt-line, #444); border-radius: 9px; }
+.dkr-hscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; scrollbar-width: thin; }
+.dkr-hnow { display: flex; flex-direction: column; gap: 8px; }
+.dkr-home .dkr-hcard { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px; border: 1px solid var(--lrt-line, #444); border-radius: 10px; background: var(--lrt-surface, rgb(255 255 255 / .05)); }
+.dkr-hcard img, .dkr-hcard .dkr-nopic { width: 56px; height: 72px; border-radius: 7px; object-fit: cover; }
+.dkr-nopic { flex: none; display: grid; place-items: center; background: var(--lrt-surface-2, rgb(255 255 255 / .08)); color: var(--lrt-muted, #aaa); }
+.dkr-hcard > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dkr-hcard b { font-size: 16px; overflow-wrap: anywhere; }
+.dkr-hcard small { color: var(--lrt-muted, #aaa); font-size: 13px; }
+.dkr-home nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px; margin-top: 10px; }
+.dkr-home nav button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 8px; }
+.dkr-home nav i { width: 18px; text-align: center; color: var(--lrt-muted, #aaa); }
+.dkr-home input.text_pole { width: 100%; margin: 0 0 8px; }
+.dkr-home .dkr-hrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 5px 8px; border-radius: 8px; }
+.dkr-hrow img, .dkr-hrow .dkr-nopic { flex: none; width: 34px; height: 42px; border-radius: 5px; object-fit: cover; }
+.dkr-hrow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkr-home :is(.dkr-hcard, .dkr-hrow, .dkr-hbtn, nav button):hover { background: var(--lrt-surface-2, rgb(255 255 255 / .1)); }
+
+/* ---- tabs behind the one in front ----
+   Skipped by the browser altogether rather than made invisible piece by piece, so switching is quick however big the panel is. */
+html.dkr-on [data-dkr-back]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6) { content-visibility: hidden !important; clip-path: inset(100%) !important; overflow: hidden !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+@supports not (content-visibility: hidden) {
+  html.dkr-on [data-dkr-back], html.dkr-on [data-dkr-back] * { visibility: hidden !important; pointer-events: none !important; }
+}
+
+/* ---- icons you chose, and the picker ---- */
+.dkr-ic { display: inline-flex; align-items: center; justify-content: center; font-style: normal; line-height: 1; }
+.dkr-ic svg { display: block; width: 1.15em; height: 1.15em; }
+.dkr-ic.dkr-fa { font-family: "Font Awesome 6 Free"; font-weight: 900; -webkit-font-smoothing: antialiased; }
+.dkr-icons { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 12px 14px 10px; gap: 10px; }
+.dkr-iconhead, .dkr-iconbar { flex: none; display: flex; align-items: center; gap: 10px; }
+.dkr-plan .dkr-icons :is(button.dkr-iback, button.dkr-iown) { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid var(--dkr-line); border-radius: 8px; }
+.dkr-plan .dkr-icons :is(button.dkr-iback, button.dkr-iown):not(:disabled):hover { background: var(--dkr-surf); }
+.dkr-plan .dkr-icons button.dkr-iown:disabled { opacity: .45; cursor: default; }
+.dkr-inow { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
+.dkr-inow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkr-inowic { flex: none; font-style: normal; font-size: 20px; color: var(--dkr-accent); }
+.dkr-plan .dkr-icons :is(input.dkr-isearch, select.dkr-iset) { height: 36px; margin: 0; padding: 0 10px; border: 1px solid var(--dkr-line); border-radius: 8px; background-color: var(--dkr-bg); color: var(--dkr-text); font: inherit; }
+.dkr-plan .dkr-icons input.dkr-isearch { flex: 1; min-width: 0; width: auto; }
+.dkr-plan .dkr-icons select.dkr-iset { flex: 0 1 210px; width: auto; min-width: 0; padding-right: 28px; }
+.dkr-igrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); grid-auto-rows: 44px; gap: 4px; align-content: start; scrollbar-width: thin; }
+.dkr-plan .dkr-igrid button.dkr-ione { display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 20px; color: var(--dkr-text); }
+.dkr-plan .dkr-igrid button.dkr-ione:hover { background: var(--dkr-surf); }
+.dkr-plan .dkr-igrid button.dkr-ione[aria-pressed="true"] { background: color-mix(in srgb, var(--dkr-accent) 22%, transparent); color: var(--dkr-accent); box-shadow: inset 0 0 0 1.5px var(--dkr-accent); }
+.dkr-inote { flex: none; margin: 0; font-size: 12px; color: var(--dkr-muted); }

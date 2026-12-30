@@ -1,0 +1,14 @@
+{
+    "display_name": "Docker - columns and tabs for your panels",
+    "description": "Dock panels into columns beside the chat. Pick the columns, their side and width, then drag in SillyTavern's own drawers (lorebooks, characters, personas, extensions), your extensions' windows, or any other window you point at. A panel alone fills its column; tabs appear once a second one joins it.",
+    "loading_order": 90,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "kiwizilla",
+    "version": "1.4.1",
+    "license": "MIT",
+    "homePage": "",
+    "auto_update": false
+}
